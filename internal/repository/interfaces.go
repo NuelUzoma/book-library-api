@@ -34,4 +34,5 @@ type IUserRepository interface {
 	FindByEmail(email string) (*domain.User, error)
 	GetByID(id uint) (*domain.User, error)
 	Update(id uint, user *domain.User) error
+	UpdateRole(id uint, role string) error
 }
