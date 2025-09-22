@@ -129,13 +129,6 @@ func (s *AuthService) Login(req *dto.LoginRequest) (string, *domain.User, error)
 	return tokenString, user, nil
 }
 
-// Logout method to handle token blacklisting
-// func (s *AuthService) Logout(tokenString string, expiresAt time.Time) error {
-// 	// Add token to blacklist cache
-// 	s.cacheService.BlacklistToken(tokenString, expiresAt)
-// 	return nil
-// }
-
 // IsTokenBlacklisted checks if a token is blacklisted
 func (s *AuthService) IsTokenBlacklisted(tokenString string) bool {
 	return s.cacheService.IsTokenBlacklisted(tokenString)
