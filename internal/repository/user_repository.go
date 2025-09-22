@@ -45,3 +45,11 @@ func (r *UserRepository) Update(id uint, user *domain.User) error {
 		"updated_at": gorm.Expr("NOW()"),
 	}).Error
 }
+
+// UpdateRole updates only the role of a user
+func (r *UserRepository) UpdateRole(id uint, role string) error {
+	return r.db.Model(&domain.User{}).Where("id = ?", id).Updates(map[string]interface{}{
+		"role":       role,
+		"updated_at": gorm.Expr("NOW()"),
+	}).Error
+}

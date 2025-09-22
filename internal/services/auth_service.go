@@ -126,7 +126,11 @@ func (s *AuthService) Login(req *dto.LoginRequest) (string, *domain.User, error)
 		return "", nil, serviceerrors.ErrInternalError
 	}
 
-	return tokenString, user, nil
+	// Clear password before returning
+	userCopy := *user
+	userCopy.Password = ""
+
+	return tokenString, &userCopy, nil
 }
 
 // IsTokenBlacklisted checks if a token is blacklisted
@@ -181,10 +185,18 @@ func (s *AuthService) ChangeUserRole(adminUserID, targetUserID uint, newRole str
 	}
 
 	// Update user role
-	targetUser.Role = newRole
-	if err := s.userRepo.Update(targetUserID, targetUser); err != nil {
+
+	// Update user role using repository
+	if err := s.userRepo.UpdateRole(targetUserID, newRole); err != nil {
 		return err
 	}
+
+	// Reflect updated role in memory
+	targetUser.Role = newRole
+	// targetUser.Role = newRole
+	// if err := s.userRepo.Update(targetUserID, targetUser); err != nil {
+	// 	return err
+	// }
 
 	// Update caches
 	s.cacheService.SetUser(targetUserID, targetUser, constants.LongDuration)

@@ -1,7 +1,7 @@
 # Book Library REST API
 
 A comprehensive RESTful API for managing a book library system built with **Go**, **Gin framework**, and **PostgreSQL**.  
-Implements **Clean Architecture**, **JWT Authentication**, **Caching**, and **Migrations**.
+Implements **Clean Architecture**, **JWT Authentication**, **Caching**, **Unit Tests** and **Migrations**.
 
 ---
 
@@ -18,11 +18,12 @@ Implements **Clean Architecture**, **JWT Authentication**, **Caching**, and **Mi
 - **Sample seed data** for development
 - **Swagger docs** for API documentation
 - **Comprehensive error handling** with appropriate HTTP status codes
+- **Unit Testing** with **Go's testing framework** along with **GoMock** for mocking interfaces.
 - **Clean architecture** with separation of concerns
 
 ---
 
-## 🛠 Tech Stack
+## Tech Stack
 
 - **Backend**: Go 1.21+
 - **Framework**: Gin Web Framework
@@ -35,7 +36,7 @@ Implements **Clean Architecture**, **JWT Authentication**, **Caching**, and **Mi
 
 ---
 
-## 📂 Project Structure
+## Project Structure
 
 ```
 book-library-api/
@@ -152,22 +153,22 @@ book-library-api/
 
 Implemented using [go-cache](https://github.com/patrickmn/go-cache):
 
-### 📚 Books
+### Books
 - Cached:
   - `GetBooks`
   - `GetBookByID`
   - `SearchBooks`
 
-### ✍️ Authors
+### Authors
 - Cached:
   - `GetAuthors`
   - `GetAuthorByID`
   - `GetBooksByAuthor`
 
-### 🔄 Cache Invalidation
+### Cache Invalidation
 - On **Create / Update / Delete** operations, caches are invalidated to ensure fresh data is always served.
 
-### 💡 Example
+### Example
 ```go
 s.cacheService.SetBook(book.ID, createdBook, cache.DefaultExpiration)
 ```
@@ -184,7 +185,7 @@ The API uses standard HTTP status codes to indicate the success or failure of a 
 - **429 Too Many Requests** – Rate limit exceeded  
 - **500 Internal Server Error** – Server error  
 
-## 🗄️ Database Migrations
+## Database Migrations
 
 This project uses **[golang-migrate](https://github.com/golang-migrate/migrate)** for schema management.
 
@@ -409,6 +410,34 @@ You can test the API using the provided examples above or tools like:
 ### Sample Data
 
 To populate the database with sample data, run the application on development environment.
+
+### Unit Tests
+
+This project uses **Go's testing framework** along with **GoMock** for mocking interfaces.
+
+#### Running Unit Tests
+
+Run all tests with verbose output:
+
+```bash
+go test -v ./...
+```
+
+#### Generating Mocks
+
+GoMock is used to generate mocks for the repository interfaces
+
+```bash
+go generate ./...
+```
+
+The generate.go file in internal/testutils contains directives like:
+
+```go
+//go:generate mockgen -destination=../../mocks/mock_repository.go -package=mocks github.com/nueluzoma/book-library-api/internal/repository IBookRepository,IAuthorRepository,IUserRepository
+```
+
+This creates mock_repository.go in the mocks folder.
 
 ## Contributing
 

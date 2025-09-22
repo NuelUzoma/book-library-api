@@ -1,0 +1,2 @@
+//go:generate mockgen -destination=../../mocks/mock_repository.go -package=mocks github.com/nueluzoma/book-library-api/internal/repository IBookRepository,IAuthorRepository,IUserRepository
+package testutils
