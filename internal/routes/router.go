@@ -44,7 +44,6 @@ func SetupRouter(
     protected := router.Group("/api")
     protected.Use(middleware.AuthMiddleware(cfg))
     {
-		// registerProtectedAuthRoutes(protected, authHandler)
         registerBookRoutes(protected, bookHandler)
         registerAuthorRoutes(protected, authorHandler)
         registerAdminRoutes(protected, authHandler)
@@ -63,13 +62,6 @@ func registerAuthRoutes(r *gin.Engine, authHandler *handlers.AuthHandler) {
 	auth.POST("/register", authHandler.Register)
     auth.POST("/login", authHandler.Login)
 }
-
-// func registerProtectedAuthRoutes(rg *gin.RouterGroup, authHandler *handlers.AuthHandler) {
-// 	auth := rg.Group("/auth")
-	
-// 	// Requires a valid JWT token
-// 	auth.POST("/logout", authHandler.Logout)
-// }
 
 func registerAdminRoutes(rg *gin.RouterGroup, authHandler *handlers.AuthHandler) {
     admin := rg.Group("/admin")

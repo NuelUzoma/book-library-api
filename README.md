@@ -1,88 +1,69 @@
 # Book Library REST API
 
-A comprehensive RESTful API for managing a book library system built with Go, Gin framework, and PostgreSQL.
+A comprehensive RESTful API for managing a book library system built with **Go**, **Gin framework**, and **PostgreSQL**.  
+Implements **Clean Architecture**, **JWT Authentication**, **Caching**, and **Migrations**.
+
+---
 
 ## Features
 
 - **Complete CRUD operations** for books and authors
 - **Advanced search functionality** by title, author, or genre
 - **Pagination support** for all list endpoints
-- **Data validation** with proper error handling
+- **User authentication** with JWT (register/login/protected routes)
+- **Caching** with `go-cache` for frequently accessed queries
 - **Rate limiting** to prevent API abuse
 - **CORS support** for cross-origin requests
-- **Database migrations** with GORM
-- **Docker containerization** for easy deployment
+- **Database migrations** with `golang-migrate`
+- **Sample seed data** for development
+- **Swagger docs** for API documentation
 - **Comprehensive error handling** with appropriate HTTP status codes
 - **Clean architecture** with separation of concerns
 
-## Tech Stack
+---
 
-- **Backend**: Go 1.21, Gin Web Framework
-- **Database**: PostgreSQL 15
+## 🛠 Tech Stack
+
+- **Backend**: Go 1.21+
+- **Framework**: Gin Web Framework
+- **Database**: PostgreSQL 15+
 - **ORM**: GORM v2
-- **Containerization**: Docker & Docker Compose
-- **Rate Limiting**: golang.org/x/time/rate
+- **Caching**: [go-cache](https://github.com/patrickmn/go-cache)
+- **Migrations**: [golang-migrate](https://github.com/golang-migrate/migrate)
 - **Validation**: go-playground/validator
+- **Auth**: JWT (golang-jwt v5)
 
-## Project Structure
+---
+
+## 📂 Project Structure
 
 ```
-book-library/
+book-library-api/
 ├── cmd/
-│   └── main.go                 # Application entry point
+│ └── api/
+│   └── main.go # Application entry point
+├── db/
+│ └── migrations/
+│ └── seeds/
 ├── internal/
-│   ├── config/
-│   │   └── config.go          # Configuration management
-│   ├── handlers/
-│   │   └── handlers.go        # HTTP request handlers
-│   ├── middleware/
-│   │   └── middleware.go      # Custom middleware
-│   ├── models/
-│   │   └── models.go          # Data models and DTOs
-│   ├── repository/
-│   │   └── repository.go      # Database access layer
-│   └── services/
-│       └── services.go        # Business logic layer
-├── scripts/
-│   ├── init.sql              # Database initialization
-│   └── seed.sql              # Sample data
-├── docker-compose.yml        # Docker compose configuration
-├── Dockerfile               # Docker build configuration
-├── go.mod                   # Go modules
-├── go.sum                   # Go modules checksum
-├── .env.example            # Environment variables example
-└── README.md               # This file
+│ ├── config/ # App configuration
+│ ├── constants/ # Service errors constants
+│ ├── docs/ # Swagger docs configuration
+│ ├── domain/ # Core domain models
+│ ├── dto/ # Request/response DTOs
+│ ├── handlers/ # HTTP handlers (controllers)
+│ ├── middleware/ # Middlewares (auth, cors, rate-limit, etc.)
+│ ├── repository/ # Data access layer (DB repositories)
+│ ├── routes/ # Route definitions
+│ ├── services/ # Business logic layer
+│ └── validation/ # Request validation
+├── pkg/
+│ └── database/ # DB connection and migration logic
+├── go.mod
+├── go.sum
+├── .env.example
+└── README.md
 ```
-
-## API Endpoints
-
-### Books
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/books` | Get all books (paginated) |
-| GET | `/api/books/:id` | Get book by ID |
-| POST | `/api/books` | Create a new book |
-| PUT | `/api/books/:id` | Update a book |
-| DELETE | `/api/books/:id` | Delete a book |
-| GET | `/api/books/search?q={query}` | Search books |
-
-### Authors
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/authors` | Get all authors (paginated) |
-| GET | `/api/authors/:id` | Get author by ID |
-| POST | `/api/authors` | Create a new author |
-| PUT | `/api/authors/:id` | Update an author |
-| DELETE | `/api/authors/:id` | Delete an author |
-| GET | `/api/authors/:id/books` | Get books by author |
-
-### Health Check
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| GET | `/api/health` | API health check |
 
 ## Quick Start
 
@@ -90,30 +71,6 @@ book-library/
 
 - Go 1.21 or higher
 - PostgreSQL 15 or higher
-- Docker & Docker Compose (optional)
-
-### Option 1: Using Docker Compose
-
-1. **Clone the repository**
-   ```bash
-   git clone <repository-url>
-   cd book-library
-   ```
-
-2. **Create environment file**
-   ```bash
-   cp .env.example .env
-   ```
-
-3. **Start the services**
-   ```bash
-   docker-compose up -d
-   ```
-
-4. **Verify the API is running**
-   ```bash
-   curl http://localhost:8080/api/health
-   ```
 
 ### Option 2: Local Development
 
@@ -141,8 +98,9 @@ book-library/
 
 5. **Run the application**
    ```bash
-   go run main.go
+   go run /cmd/api/main.go
    ```
+
 
 ## Environment Variables
 
@@ -152,6 +110,108 @@ book-library/
 | `PORT` | Server port | `8080` |
 | `ENVIRONMENT` | Environment (development/production) | `development` |
 | `JWT_SECRET` | JWT secret key (for future auth) | `your-super-secret-jwt-key` |
+
+## API Endpoints
+
+### Authentication
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| POST | `/api/auth/register` | Register a user |
+| POST | `/api/auth/login` | Login user (returns JWT) |
+
+### Books
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/books` | Get all books (paginated, cached) |
+| GET | `/api/books/:id` | Get book by ID (cached) |
+| POST | `/api/books` | Create a new book (protected) |
+| PUT | `/api/books/:id` | Update a book (protected) |
+| DELETE | `/api/books/:id` | Delete a book (protected) |
+| GET | `/api/books/search?q={query}` | Search books (cached) |
+
+### Authors
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/authors` | Get all authors (paginated, cached) |
+| GET | `/api/authors/:id` | Get author by ID (cached) |
+| POST | `/api/authors` | Create a new author (protected) |
+| PUT | `/api/authors/:id` | Update an author (protected) |
+| DELETE | `/api/authors/:id` | Delete an author (protected) |
+| GET | `/api/authors/:id/books` | Get books by author (cached) |
+
+### Health Check
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | `/api/health` | API health check |
+
+## Caching
+
+Implemented using [go-cache](https://github.com/patrickmn/go-cache):
+
+### 📚 Books
+- Cached:
+  - `GetBooks`
+  - `GetBookByID`
+  - `SearchBooks`
+
+### ✍️ Authors
+- Cached:
+  - `GetAuthors`
+  - `GetAuthorByID`
+  - `GetBooksByAuthor`
+
+### 🔄 Cache Invalidation
+- On **Create / Update / Delete** operations, caches are invalidated to ensure fresh data is always served.
+
+### 💡 Example
+```go
+s.cacheService.SetBook(book.ID, createdBook, cache.DefaultExpiration)
+```
+
+## Error Handling
+
+The API uses standard HTTP status codes to indicate the success or failure of a request:
+
+- **200 OK** – Success  
+- **201 Created** – Resource created  
+- **400 Bad Request** – Invalid request  
+- **404 Not Found** – Resource not found  
+- **409 Conflict** – Duplicate (e.g., ISBN already exists)  
+- **429 Too Many Requests** – Rate limit exceeded  
+- **500 Internal Server Error** – Server error  
+
+## 🗄️ Database Migrations
+
+This project uses **[golang-migrate](https://github.com/golang-migrate/migrate)** for schema management.
+
+### Install CLI
+```bash
+go install -tags 'postgres' github.com/golang-migrate/migrate/v4/cmd/migrate@latest
+```
+
+### Create Migration
+```bash
+migrate create -ext sql -dir /db/migrations -seq add_users_table
+```
+
+### Run Migrations
+```bash
+# Apply all migrations
+migrate -database $DATABASE_URL -path migrations up
+
+# Rollback last migration
+migrate -database $DATABASE_URL -path migrations down 1
+
+# Check version
+migrate -database $DATABASE_URL -path migrations version
+```
+
+Migration files live in the db/migrations/ directory, with .up.sql for applying changes and .down.sql for rollback.
+
 
 ## API Usage Examples
 
@@ -287,6 +347,15 @@ curl "http://localhost:8080/api/authors/1/books?page=1&page_size=10"
 
 ## Validation Rules
 
+### User Validation
+
+- **Name**: Required, 2–100 characters  
+- **Email**: Must follow valid format, ≤254 chars, no invalid patterns (`..`, multiple `@`, etc.)  
+- **Password**: Required, 8–128 characters *(extendable for strong rules)*  
+- **Role**: Must be either `user` or `admin`  
+- **Update Requests**: Supports partial updates; only provided fields are validated  
+- Errors return consistent messages (e.g., `ErrInvalidEmail`, `ErrPasswordTooShort`)  
+
 ### Book Validation
 
 - `title`: Required, 1-500 characters
@@ -321,18 +390,6 @@ The API returns appropriate HTTP status codes:
 
 ## Database Management
 
-### Using Docker Compose with PgAdmin
-
-To access the database management interface:
-
-```bash
-docker-compose --profile admin up -d
-```
-
-Then visit `http://localhost:5050` and login with:
-- Email: `admin@booklibrary.com`
-- Password: `admin123`
-
 ### Database Schema
 
 The application automatically creates the following tables:
@@ -352,31 +409,6 @@ You can test the API using the provided examples above or tools like:
 ### Sample Data
 
 To populate the database with sample data, run the application on development environment.
-
-## Production Deployment
-
-### Environment Setup
-
-1. Update environment variables for production
-2. Use strong JWT secret
-3. Configure proper database credentials
-4. Set up SSL/TLS certificates
-5. Configure reverse proxy (nginx/Apache)
-
-### Docker Deployment
-
-```bash
-# Build production image
-docker build -t book-library-api .
-
-# Run with production environment
-docker run -d \
-  -p 8080:8080 \
-  -e DATABASE_URL="your-production-db-url" \
-  -e ENVIRONMENT="production" \
-  -e JWT_SECRET="your-production-jwt-secret" \
-  book-library-api
-```
 
 ## Contributing
 
