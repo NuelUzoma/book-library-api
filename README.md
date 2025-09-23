@@ -439,6 +439,14 @@ The generate.go file in internal/testutils contains directives like:
 
 This creates mock_repository.go in the mocks folder.
 
+## Documentation
+
+Interactive API documentation is available via Swagger UI when running the application locally:
+
+```
+http://localhost:8080/swagger/index.html
+```
+
 ## Contributing
 
 1. Fork the repository
