@@ -78,7 +78,7 @@ book-library-api/
 1. **Clone the repository**
    ```bash
    git clone <repository-url>
-   cd book-library
+   cd book-library-api
    ```
 
 2. **Install dependencies**
@@ -99,7 +99,7 @@ book-library-api/
 
 5. **Run the application**
    ```bash
-   go run /cmd/api/main.go
+   go run .\cmd\api\main.go
    ```
 
 
@@ -196,7 +196,7 @@ go install -tags 'postgres' github.com/golang-migrate/migrate/v4/cmd/migrate@lat
 
 ### Create Migration
 ```bash
-migrate create -ext sql -dir /db/migrations -seq add_users_table
+migrate create -ext sql -dir db/migrations -seq add_users_table
 ```
 
 ### Run Migrations
@@ -211,7 +211,7 @@ migrate -database $DATABASE_URL -path migrations down 1
 migrate -database $DATABASE_URL -path migrations version
 ```
 
-Migration files live in the db/migrations/ directory, with .up.sql for applying changes and .down.sql for rollback.
+Migration files live in the db/migrations directory, with .up.sql for applying changes and .down.sql for rollback.
 
 
 ## API Usage Examples
